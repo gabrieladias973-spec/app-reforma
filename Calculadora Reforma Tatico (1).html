@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora Reforma Tatico</title>
+<meta name="claude:search" content="Painel da reforma tributária com consulta dos produtos dos Anexos I, VII e VIII da LC 214/2025 e da regra geral, mostrando a CBS a partir de 2027 e o PIS/COFINS de hoje. Tem uma calculadora que diz se vale comprar a mercadoria antes ou depois da virada para a CBS, e um relatório com os itens simulados. Visual azul e vermelho, em abas, parecido com uma calculadora fiscal de supermercado.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0b1220);--card:light-dark(#fff,#141d2e);--ink:light-dark(#1b2436,#e6ebf3);--mute:light-dark(#7b8496,#97a1b3);--line:light-dark(#e3e8ef,#243049);--navy:light-dark(#1f3b8c,#8fb0ff);--red:#dc2626;--deep:light-dark(#06356b,#0a2a52);--green:#16a34a;--blue:#2563eb;--orange:#ea580c;--purple:#7c3aed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:940px;margin:0 auto;padding:26px 16px 60px}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.tema{display:flex;justify-content:flex-end;gap:4px;margin-bottom:6px}
+.tema button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;min-height:34px}
+.tema button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:light-dark(#fff,#0b1220)}
+h1{text-align:center;margin:0 0 20px;font:italic 900 clamp(24px,4.4vw,30px)/1.1 Inter,sans-serif;letter-spacing:-1px;color:var(--navy)}
+h1 span{color:var(--red)}h1 b{font-weight:900;border-bottom:3px solid var(--red)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(15,30,60,.05)}
+nav button{border:0;background:none;padding:14px 6px;font-size:11.5px;font-weight:800;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;min-height:48px}
+nav button[aria-selected=true]{color:var(--navy);background:light-dark(#f5f7fb,#1a2539);border-bottom-color:var(--red)}
+nav button:focus-visible{outline:2px solid var(--navy);outline-offset:-3px}
+section{display:none;margin-top:26px}section.on{display:block}
+</style>
+<div class="tema" role="group" aria-label="Tema"><button data-t="light" aria-pressed="false">☀️ Claro</button><button data-t="dark" aria-pressed="false">🌙 Escuro</button><button data-t="auto" aria-pressed="false">Auto</button></div>
+<h1><b>CALCULADORA REFORMA <span>TATICO</span></b></h1>
+<nav role="tablist">
+<button role="tab" id="t-consulta" aria-selected="true">🔍 CONSULTA NCM</button>
+<button role="tab" id="t-calc" aria-selected="false">🧮 CALCULADORA</button>
+<button role="tab" id="t-rel" aria-selected="false">📋 RELATÓRIO</button>
+<button role="tab" id="t-ajuda" aria-selected="false">❓ COMO USAR</button>
+</nav>
+
+<style>
+.search{width:100%;padding:18px 20px;border:2px solid var(--navy);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;box-shadow:0 8px 20px rgba(15,30,60,.08)}
+.search:focus{outline:none;border-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:light-dark(#fff,#0b1220)}
+.count{font-size:12px;color:var(--mute);margin:6px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ncm{background:var(--card);border-radius:14px;border-left:6px solid var(--blue);box-shadow:0 2px 8px rgba(15,30,60,.06);display:flex;flex-direction:column;overflow:hidden}
+.ncm.zero{border-left-color:var(--green)}
+.ncm .top{padding:14px 16px 10px;flex:1}
+.ncm .cod{font-weight:800;font-size:12.5px;color:var(--navy)}
+.ncm .ax{float:right;font-size:10.5px;font-weight:800;color:var(--mute)}
+.ncm .nome{font-weight:700;text-transform:uppercase;font-size:12.5px;margin:4px 0 2px}
+.ncm .ncms{font-size:11.5px;color:var(--mute);line-height:1.35}
+.ncm .row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:12px;font-weight:800}
+.ncm .row em{font-style:normal;color:var(--mute);font-weight:600}
+.cbs-zero{color:var(--green)}.cbs-red{color:var(--blue)}.cbs-full{color:var(--red)}.isb{background:#1b2436;color:#facc15;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:900}.ncm.full{border-left-color:var(--red)}
+.hoje{padding:8px 16px;font-size:11.5px;font-weight:800;letter-spacing:.2px;display:flex;justify-content:space-between;gap:8px}
+.hoje.trib{background:light-dark(#fff1e6,#3a2210);color:var(--orange)}
+.hoje.zero{background:light-dark(#f1f3f6,#1d2638);color:var(--mute)}
+.hoje.mono{background:light-dark(#f3edff,#25183f);color:var(--purple)}
+.ncm .go{border:0;background:none;color:var(--red);font-weight:800;font-size:11px;padding:9px;cursor:pointer;border-top:1px solid var(--line);min-height:40px}
+.ncm .go:hover{background:light-dark(#fff5f5,#2a1618)}
+.empty{text-align:center;color:var(--mute);padding:40px}
+</style>
+<section id="consulta" class="on">
+<input class="search" id="q" placeholder="Pesquise NCM ou produto..." autocomplete="off">
+<div class="chips" id="chips"></div>
+<p class="count" id="count"></p>
+<div class="grid" id="lista"></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 2px 8px rgba(15,30,60,.05)}
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.fh i{font-style:normal;background:var(--navy);color:light-dark(#fff,#0b1220);font-weight:800;font-size:12px;border-radius:9px;width:34px;height:34px;display:grid;place-items:center;flex:none}
+.fh h2{margin:0;font-size:17px;font-weight:800;color:var(--navy)}
+label{display:block;font-size:10.5px;font-weight:800;color:var(--mute);text-transform:uppercase;margin-bottom:4px}
+.ac{position:relative}
+#busca{text-align:left;font-family:Inter,sans-serif;font-weight:700}
+.sug{display:none;position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:2px solid var(--navy);border-radius:12px;box-shadow:0 14px 30px rgba(15,30,60,.18);max-height:340px;overflow-y:auto}
+.sug.on{display:block}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink);min-height:44px}
+.sug button:last-child{border-bottom:0}
+.sug button.on,.sug button:hover{background:light-dark(#f1f5ff,#1a2539)}
+.sug b{display:block;font-size:13px}
+.sug small{display:block;font-size:11.5px;color:var(--mute)}
+.sug .vazio{padding:12px;color:var(--mute);font-size:13px}
+.top3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.top3{grid-template-columns:minmax(0,1fr)}}
+.inp{width:100%;padding:10px 11px;border:2px solid var(--deep);border-radius:9px;background:var(--card);color:var(--ink);font-size:16px;font-family:'JetBrains Mono',monospace;min-height:44px;text-align:right}
+select.inp{font-family:Inter,sans-serif;font-weight:700;text-align:left}
+.inp:focus{outline:none;border-color:var(--red)}
+.inp.auto{border-color:var(--line);background:light-dark(#f6f8fb,#101827)}
+.cen{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cen b{font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px}
+.b26{background:light-dark(#fff1e6,#3a2210);color:var(--orange)}.b27{background:light-dark(#e8f0ff,#16264a);color:var(--blue)}.b27.z{background:light-dark(#e7f8ee,#0f2a1b);color:var(--green)}
+.calc2{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:18px}
+.resg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:820px){.resg{grid-template-columns:minmax(0,1fr)}}
+.ficha{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
+.ficha th{font-size:11px;text-transform:uppercase;color:#fff;background:var(--navy);padding:9px 8px;text-align:right}
+.ficha th:first-child{text-align:left;border-radius:9px 0 0 0}.ficha th:last-child{border-radius:0 9px 0 0}
+.ficha td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.ficha td:not(:first-child){text-align:right;font-family:'JetBrains Mono',monospace;width:31%}
+.ficha td .inp{min-height:36px;padding:6px 8px;font-size:14px}
+.ficha .sub td{font-weight:800;background:light-dark(#f6f8fb,#101827)}
+.ficha .tot td{font-weight:900;font-size:14px;background:light-dark(#fff8d6,#2b2610);color:light-dark(#1b2436,#fde68a)}
+.ficha .g td:first-child{color:var(--green)}.ficha .r td:first-child{color:var(--red)}
+.ficha small{color:var(--mute);font-family:Inter,sans-serif;font-size:10.5px}
+.res{background:var(--deep);color:#e8efff;border-radius:20px;padding:26px 20px;box-shadow:0 14px 30px rgba(6,53,107,.3)}
+.res .k{text-align:center;font-size:11px;letter-spacing:3px;color:#8fb6ff;font-weight:700;margin:0 0 14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo div{background:rgba(0,0,0,.22);border-radius:12px;padding:12px 8px;text-align:center}
+.duo small{display:block;font-size:10.5px;font-weight:800;letter-spacing:1px;color:#facc15}
+.duo b{display:block;font-size:clamp(16px,2.3vw,20px);font-weight:900;color:#fff;margin:4px 0 2px;font-family:'JetBrains Mono',monospace}
+.duo i{font-style:normal;font-size:10.5px;color:#9fb6dd}
+.rec{text-align:center}
+.rec small{display:block;font-size:11px;font-weight:800;letter-spacing:1px;color:#fda4a4}
+.rec strong{display:block;font-size:clamp(22px,3.2vw,27px);font-weight:900;line-height:1.15;margin:6px 0;color:#fff}
+.rec strong.agora{color:#facc15}.rec strong.depois{color:#86efac}
+.rec .v{font-size:clamp(26px,4.6vw,38px);font-weight:900;color:#fff}.rec .v span{color:var(--red);font-size:.5em;margin-right:4px}
+.rec p{margin:2px 0 0;font-size:12.5px;color:#bcd0f5}
+.gond{background:rgba(0,0,0,.22);border-radius:12px;padding:12px 14px;font-size:12.5px}
+.gond div{display:flex;justify-content:space-between;padding:4px 0}
+.gond b{font-family:'JetBrains Mono',monospace}
+.save{width:100%;margin-top:16px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:800;letter-spacing:.5px;padding:14px;cursor:pointer;min-height:48px}
+.idx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:600px){.idx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adv summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--navy);min-height:36px;padding-top:6px}
+.adv .idx{margin-top:10px}
+.note{font-size:11.5px;color:var(--mute);margin-top:12px;line-height:1.45}
+.amostra{font-size:11px;color:var(--mute);margin:8px 0 0}
+</style>
+<section id="calc">
+<div class="card">
+<div class="fh"><i>1</i><h2>PRODUTO E QUANTIDADE</h2></div>
+<div class="top3">
+<div class="ac"><label for="busca">Produto: pesquise por nome, NCM ou descrição</label><input class="inp" id="busca" type="text" autocomplete="off" placeholder="Ex.: arroz, 0401, sabonete, cerveja..." role="combobox" aria-expanded="false" aria-controls="sug"><input type="hidden" id="prod"><div class="sug" id="sug" role="listbox"></div></div>
+<div><label for="qtd">Quantidade a comprar (un)</label><input class="inp" id="qtd" type="number" value="1000" min="0" step="1"></div>
+</div>
+<div class="cen"><b class="b26" id="b26"></b><b class="b27" id="b27"></b></div>
+<p class="amostra" id="amostra">Valores de exemplo: tela de Simulação de Preços do ERP (ABS SYM 8UND PREMIUM NOTURNO, Varejo DF).</p>
+</div>
+
+<div class="calc2">
+<div class="card">
+<div class="fh"><i>2</i><h2>CUSTO DA MERCADORIA (POR UNIDADE)</h2></div>
+<div class="scroll"><table class="ficha">
+<thead><tr><th>Linha do ERP</th><th>Dez/2026</th><th>Jan/2027</th></tr></thead>
+<tbody>
+<tr><td>Custo Nota Fiscal <small>(dez: com PIS/COFINS · jan: sem CBS)</small></td><td><input class="inp" id="nfD" type="number" step="0.000001" value="5.898152"></td><td><input class="inp auto" id="nfJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr><td>(+) IPI (dez) / IS (jan) <small>custo, sem crédito</small></td><td><input class="inp" id="ipiD" type="number" step="0.000001" value="0"></td><td><input class="inp auto" id="isJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr><td>(+) CBS <small>por fora</small></td><td id="cbsD">—</td><td id="cbsJ"></td></tr>
+<tr><td>(+) IBS UF + Municipal <small>por fora</small></td><td id="ibsD">—</td><td id="ibsJ"></td></tr>
+<tr><td>(+) ICMS ST</td><td><input class="inp" id="stD" type="number" step="0.000001" value="0.076374"></td><td><input class="inp auto" id="stJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr class="g"><td>(−) Crédito CBS/IBS</td><td id="crIvaD">—</td><td id="crIvaJ"></td></tr>
+<tr class="g"><td>(−) Crédito ICMS</td><td><input class="inp" id="icD" type="number" step="0.000001" value="0.795996"></td><td><input class="inp auto" id="icJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr class="g"><td>(−) Crédito PIS/COFINS</td><td id="pisD"></td><td>0,000000 <small>extinto</small></td></tr>
+<tr class="sub"><td>= Custo Líquido (igual ao ERP)</td><td id="erpD"></td><td id="erpJ"></td></tr>
+<tr class="g"><td>(−) Crédito presumido do estoque <small>monofásico, 12x</small></td><td id="presD"></td><td>—</td></tr>
+<tr class="r"><td>(+) Capital parado <small>comprar antes</small></td><td id="finD"></td><td>—</td></tr>
+<tr class="tot"><td>= CUSTO LÍQUIDO REAL</td><td id="totD"></td><td id="totJ"></td></tr>
+</tbody></table></div>
+<details class="adv"><summary>⚙️ Premissas do custo</summary>
+<div class="idx">
+<div><label for="icmsN">ICMS da nota %</label><input class="inp" id="icmsN" type="number" value="7" step="0.5"></div>
+<div><label for="rep">Repasse fornecedor %</label><input class="inp" id="rep" type="number" value="100" step="5" min="0" max="100"></div>
+<div><label for="cf">Capital parado % a.m.</label><input class="inp" id="cf" type="number" value="1" step="0.1"></div>
+<div><label for="meses">Meses de antecipação</label><input class="inp" id="meses" type="number" value="1" step="1" min="0"></div>
+<div><label for="ref">CBS referência 2027 %</label><input class="inp" id="ref" type="number" value="10.5" step="0.1"></div>
+<div><label for="mono">Carga monofásica %</label><input class="inp" id="mono" type="number" value="10" step="0.5"></div>
+<div><label for="desc">Desconto créd. presumido % a.m.</label><input class="inp" id="desc" type="number" value="1" step="0.1"></div>
+</div></details>
+<p class="note">Jan/2027 em branco = estimado: o fornecedor tira o PIS/COFINS do preço (repasse) e ICMS ST e crédito de ICMS acompanham o novo valor da nota. Com a proposta do fornecedor, digite os valores reais. CBS e IBS incidem sobre a nota sem o ICMS (LC 214, art. 12, § 2º, V) e voltam inteiros como crédito, desde que o fornecedor pague (art. 47).</p>
+</div>
+
+<div class="res">
+<p class="k">RESUMO DO CÁLCULO</p>
+<div class="resg">
+<div class="duo"><div><small>CUSTO DEZ/26</small><b id="r-d"></b><i>por unidade</i></div><div><small>CUSTO JAN/27</small><b id="r-j"></b><i id="r-orig"></i></div></div>
+<div class="rec"><small>RECOMENDAÇÃO</small><strong id="r-rec"></strong><div class="v" id="r-tot"></div><p id="r-txt"></p></div>
+<div class="gond">
+<div><span>Preço final 2026</span><b id="g26"></b></div>
+<div><span>Preço final 2027</span><b id="g27"></b></div>
+<div><span>Variação na gôndola</span><b id="gv"></b></div>
+<div><span>Empata com nota jan/27 de</span><b id="r-eq"></b></div>
+</div>
+</div>
+<button class="save" id="save" type="button">📥 SALVAR NO RELATÓRIO</button>
+</div>
+</div>
+
+<div class="card" style="margin-top:20px">
+<div class="fh"><i>3</i><h2>PREÇO DE VENDA E MARGEM (POR UNIDADE)</h2></div>
+<div class="idx">
+<div><label for="icmsV">ICMS venda %</label><input class="inp" id="icmsV" type="number" value="7" step="0.5"></div>
+<div><label for="pisV">PIS/COFINS venda %</label><input class="inp" id="pisV" type="number" value="9.25" step="0.01"></div>
+<div><label for="marg">Margem %</label><input class="inp" id="marg" type="number" value="30" step="0.5"></div>
+<div><label for="desp">Despesas operac. %</label><input class="inp" id="desp" type="number" value="0" step="0.5"></div>
+</div>
+<div class="scroll"><table class="ficha">
+<thead><tr><th>Linha do ERP</th><th>2026</th><th>2027</th></tr></thead>
+<tbody>
+<tr><td>Custo Líquido usado no preço</td><td id="pc26"></td><td id="pc27"></td></tr>
+<tr><td>% Total impostos por dentro <small>(ICMS + PIS/COFINS)</small></td><td id="pi26"></td><td id="pi27"></td></tr>
+<tr class="sub"><td>Preço sugerido <small>(sem IVA)</small></td><td id="ps26"></td><td id="ps27"></td></tr>
+<tr><td>IVA (CBS + IBS) <small>por fora</small></td><td id="iv26"></td><td id="iv27"></td></tr>
+<tr class="tot"><td>= PREÇO FINAL</td><td id="pf26"></td><td id="pf27"></td></tr>
+</tbody></table></div>
+<p class="note">Mesma conta do ERP: Preço = Custo Líquido ÷ (1 − impostos por dentro − margem − despesas). Em 2026 o IVA de teste (CBS 0,9% + IBS 0,1%) é compensado e não entra no preço. Em 2027 o PIS/COFINS sai da conta e a CBS/IBS vai por fora, somada ao preço, como o campo "IVA" do ERP.</p>
+</div>
+</section>
+
+<style>
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;background:light-dark(#f6f8fb,#101827);border-radius:12px;line-height:1.5}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.steps b{color:var(--navy)}
+.muda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:640px){.muda{grid-template-columns:minmax(0,1fr)}}
+.muda div{border-radius:12px;padding:14px 16px;border-top:5px solid var(--orange);background:light-dark(#fff,#141d2e);box-shadow:0 1px 4px rgba(15,30,60,.06)}
+.muda div+div{border-top-color:var(--blue)}
+.muda h3{margin:0 0 6px;font-size:15px;color:var(--navy)}
+.muda ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}
+h3.t{font-size:15px;color:var(--navy);margin:22px 0 8px}
+</style>
+<section id="ajuda">
+<div class="card">
+<div class="fh"><i>?</i><h2>COMO USAR A CALCULADORA</h2></div>
+<ol class="steps">
+<li><b>Escolha o produto.</b> Na aba Consulta NCM, clique em "Clique p/ calcular", ou escolha na lista da calculadora. Os selos mostram como ele é tributado hoje e como fica em 2027.</li>
+<li><b>Informe a quantidade</b> que o comercial pretende comprar. A diferença final aparece em R$ para o lote todo.</li>
+<li><b>Copie a coluna Dez/2026 da tela de Simulação de Preços do ERP:</b> Custo Nota Fiscal, IPI, ICMS ST e Crédito ICMS. O Crédito PIS/COFINS a calculadora calcula sozinha. Confira se o "Custo Líquido (igual ao ERP)" bate com o do sistema.</li>
+<li><b>Preencha a coluna Jan/2027 com a proposta do fornecedor para janeiro:</b> valor da mercadoria <u>sem</u> a CBS destacada. Se ainda não tiver a proposta, deixe em branco: a calculadora estima pelo repasse do PIS/COFINS. Em itens com Imposto Seletivo, a linha IS é estimada pela alíquota da MP sobre a nota; se o fornecedor informar o valor, digite o valor real.</li>
+<li><b>Leia o resultado no quadro azul.</b> Ele compara o custo líquido real das duas datas. Dezembro já inclui o capital parado e, no monofásico, o crédito presumido do estoque. A recomendação diz em qual mês sai mais barato e quanto.</li>
+<li><b>Veja o preço de venda (bloco 3).</b> Informe ICMS de venda, margem e despesas, como no ERP. A calculadora mostra o preço final na gôndola em 2026 e em 2027 com a mesma margem.</li>
+<li><b>Salve no relatório</b> e use "Copiar p/ Excel" para mandar a lista ao comercial ou à diretoria.</li>
+</ol>
+
+<h3 class="t">O que muda de 2026 para 2027</h3>
+<div class="muda">
+<div><h3>2026 (hoje)</h3><ul>
+<li>PIS/COFINS <b>por dentro</b>: já está no preço da nota.</li>
+<li>Item tributado gera crédito de 9,25% sobre a nota sem o ICMS.</li>
+<li>Na venda, PIS/COFINS entra no "% Total impostos" e encarece o preço.</li>
+<li>CBS 0,9% e IBS 0,1% são só teste: aparecem na nota, mas são compensados.</li>
+</ul></div>
+<div><h3>2027 (CBS)</h3><ul>
+<li>PIS/COFINS acaba. A CBS vem <b>por fora</b>, como um IPI.</li>
+<li>Cesta básica (Anexo I): CBS zero. Anexos VII e VIII: CBS de 4,16% e IBS de 0,04%. <b>Demais produtos (regra geral): CBS de 10,4% e IBS de 0,1%.</b></li>
+<li><b>Imposto Seletivo</b> (MP 1.399/2026, a partir de 02/02/2027) para refrigerante, cerveja, vinhos, destilados e cigarros. É cobrado na indústria, entra no custo como o IPI de hoje e não gera crédito.</li>
+<li>Tudo o que se paga de CBS/IBS na compra volta como crédito, depois que o fornecedor pagar.</li>
+<li>Na venda, a CBS sai do "% Total impostos" e vai para a coluna IVA, somada ao preço.</li>
+</ul></div>
+</div>
+<h3 class="t">Como explicar em uma frase</h3>
+<p style="margin:0;font-size:14px;line-height:1.55">O imposto empata. O que decide é o <b>preço que o fornecedor cobra em janeiro</b> e o <b>custo de deixar dinheiro parado</b> no estoque. Por isso, peça sempre duas propostas: uma para dezembro e outra para janeiro.</p>
+</div>
+</section>
+
+<style>
+.rel{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 2px 8px rgba(15,30,60,.05)}
+.rel h2{margin:0 0 4px;font-size:18px;font-weight:800;color:var(--navy)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.acts button{border:0;border-radius:9px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer;min-height:42px;color:#fff;background:var(--navy)}
+.acts .g{background:var(--green)}.acts .r{background:var(--red)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;color:var(--mute);padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n{text-align:right;font-family:'JetBrains Mono',monospace}
+tfoot td{font-weight:800;background:light-dark(#f6f8fb,#101827)}
+.pill{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px}
+.p-agora{background:#fef3c7;color:#92400e}.p-depois{background:#dcfce7;color:#166534}.p-ind{background:#e5e7eb;color:#374151}
+.x{border:0;background:none;color:var(--red);cursor:pointer;font-weight:800;min-width:32px;min-height:32px}
+.msg{font-size:12px;color:var(--green);font-weight:700;min-height:18px}
+</style>
+<section id="rel">
+<div class="rel">
+<h2>RELATÓRIO CONSOLIDADO</h2>
+<p class="note" style="margin:0">Itens salvos da calculadora. Fica guardado só neste navegador.</p>
+<div class="acts">
+<button id="all" type="button">➕ SIMULAR TODOS (EXEMPLO)</button>
+<button id="copy" class="g" type="button">📋 COPIAR P/ EXCEL</button>
+<button id="clear" class="r" type="button">🗑️ LIMPAR</button>
+</div>
+<p class="msg" id="msg"></p>
+<div class="scroll"><table>
+<thead><tr><th>Produto</th><th>Anexo</th><th>Cenário</th><th>Qtd</th><th>Custo líq. dez/26</th><th>Custo líq. jan/27</th><th>Diferença lote</th><th>Preço final 26 → 27</th><th>Recomendação</th><th></th></tr></thead>
+<tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+</table></div>
+</div>
+</section>
+
+</div>
+
+<script>
+const ITENS=[{"p":"Arroz","a":"I","i":"1","n":"1006.20 / 1006.30 / 1006.40.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Leite fluido","a":"I","i":"2","n":"0401.10.10/90, 0401.20.10/90, 0401.40.10, 0401.50.10","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Leite em pó","a":"I","i":"3","n":"0402.10.10/90, 0402.21.10/20, 0402.29.10/20","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Fórmulas infantis","a":"I","i":"4","n":"1901.10.10 / 1901.10.90","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Fórmulas infantis (NCM 2106)","a":"I","i":"4","n":"2106.90.90","h":"Alíquota zero","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Manteiga","a":"I","i":"5","n":"0405.10.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Margarina","a":"I","i":"6","n":"1517.10.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Feijões","a":"I","i":"7","n":"0713.33.19/29/99, 0713.35.90","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Café","a":"I","i":"8","n":"09.01 / 2101.1","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Óleo de babaçu","a":"I","i":"9","n":"1513.21.20","h":"Alíquota zero","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Farinha de mandioca","a":"I","i":"10","n":"1106.20.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Tapioca e sucedâneos","a":"I","i":"10","n":"1903.00.00","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Farinha, grumos e sêmolas de milho","a":"I","i":"11","n":"1102.20.00 / 1103.13.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Grãos de milho","a":"I","i":"12","n":"1104.19.00 / 1104.23.00","h":"Alíquota zero","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Farinha de trigo","a":"I","i":"13","n":"1101.00.10","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Açúcar","a":"I","i":"14","n":"1701.14.00 / 1701.99.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Massas alimentícias","a":"I","i":"15","n":"1902.1","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Pão francês","a":"I","i":"16","n":"1905.90.90","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (pão comum)"},{"p":"Pré-mistura de pão francês","a":"I","i":"16","n":"1901.20.10 / 1901.20.90","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Grãos de aveia","a":"I","i":"17","n":"1104.12.00 / 1104.22.00","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Farinha de aveia","a":"I","i":"18","n":"1102.90.00","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Carne bovina","a":"I","i":"19","n":"02.01, 02.02, 0206.10.00, 0206.2, 0210.20.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Carne suína","a":"I","i":"19","n":"02.03, 0206.30.00, 0206.4, 0209.10, 0210.1","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Carne ovina e caprina","a":"I","i":"19","n":"02.04, 0210.99.20, 0210.99.90, 0206.80.00, 0206.90.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Carne de aves","a":"I","i":"19","n":"02.07, 0209.90.00, 0210.99.1 (exc. 0207.43/53)","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Peixes (exc. salmão, atum, bacalhau)","a":"I","i":"20","n":"03.02, 03.03, 03.04 (com exceções)","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Queijos (mozarela, minas, prato, coalho etc.)","a":"I","i":"21","n":"0406.10.10/90, 0406.20.00, 0406.90.10/20/30","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º"},{"p":"Sal iodado","a":"I","i":"22","n":"2501.00.20 / 2501.00.90","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Mate","a":"I","i":"23","n":"09.03","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Farinha baixo teor de proteína","a":"I","i":"24","n":"1901.90.90","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Massas baixo teor de proteína","a":"I","i":"25","n":"1902.19.00","h":"Alíquota zero","c":"zero","o":"Lei 10.925/04, art. 1º (subposição 1902.1)"},{"p":"Fórmulas dietoterápicas (EIM)","a":"I","i":"26","n":"2106.90.90","h":"Tributado","c":"zero","o":"Validado no ERP em 15/12/2026"},{"p":"Crustáceos e moluscos","a":"VII","i":"1","n":"0306.1, 0306.3, 0307 (códigos listados)","h":"Tributado","c":"red","o":"Zero hoje só para peixes 03.02-03.04"},{"p":"Leite fermentado, bebidas e compostos lácteos","a":"VII","i":"2","n":"0403.20.00, 0403.90.00, 2202.99.00","h":"Alíquota zero","c":"red","o":"Lei 10.925/04, art. 1º"},{"p":"Mel natural","a":"VII","i":"3","n":"0409.00.00","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Farinhas (exc. Anexo I)","a":"VII","i":"4","n":"1101.00, 11.02, 11.05, 11.06, 12.08","h":"Alíquota zero","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Grumos e sêmolas de cereais","a":"VII","i":"5","n":"1103.11.00 / 1103.19.00","h":"Tributado","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Grãos de cereais (exc. Anexo I)","a":"VII","i":"6","n":"1104.1 / 1104.2","h":"Tributado","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Amido de milho","a":"VII","i":"7","n":"1108.12.00","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Óleo de soja","a":"VII","i":"8","n":"1507.90","h":"Alíquota zero","c":"red","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Demais óleos vegetais (milho, canola, oliva...)","a":"VII","i":"8","n":"15.08, 15.11 a 15.15","h":"Alíquota zero","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Massas recheadas e outras","a":"VII","i":"9","n":"1902.20.00 / 1902.30.00","h":"Tributado","c":"red","o":"Zero hoje só para 1902.1"},{"p":"Sucos naturais sem açúcar","a":"VII","i":"10","n":"20.09","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Polpas de fruta sem açúcar","a":"VII","i":"11","n":"20.08","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Pão de forma","a":"VII","i":"12","n":"1905.90.10","h":"Tributado","c":"red","o":"Zero hoje só para pão comum"},{"p":"Extrato de tomate","a":"VII","i":"13","n":"2002.90.00","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Frutas e hortícolas (fora do Anexo XV)","a":"VII","i":"14","n":"Capítulos 7 e 8 (exc. 07.11, 08.12, 0814)","h":"Alíquota zero","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Cereais e oleaginosas (exc. Anexo I)","a":"VII","i":"15","n":"Capítulos 10 e 12","h":"Tributado","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Hortícolas cozidos sem sal","a":"VII","i":"16","n":"20.04, 20.05, 2002.10.00","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Castanhas regionais e amendoim torrados","a":"VII","i":"17","n":"2008.1","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Sabonete","a":"VIII","i":"1","n":"3401.11.90","h":"Alíquota zero","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Creme dental","a":"VIII","i":"2","n":"3306.10.00","h":"Alíquota zero","c":"red","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Escova de dentes","a":"VIII","i":"3","n":"9603.21.00","h":"Monofásico","c":"red","o":"Lei 10.147/00, art. 1º, I (monofásico)"},{"p":"Papel higiênico","a":"VIII","i":"4","n":"4818.10.00","h":"Alíquota zero","c":"red","o":"Lei 10.925/04, art. 1º (incl. Lei 12.839/13)"},{"p":"Água sanitária","a":"VIII","i":"5","n":"3808.94.19","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Sabão em barra","a":"VIII","i":"6","n":"3401.19.00","h":"Tributado","c":"red","o":"Regime geral"},{"p":"Fraldas e absorventes","a":"VIII","i":"7","n":"9619.00.00","h":"Tributado","c":"red","o":"Validado no ERP em 15/12/2026"},{"p":"Regra geral – produto tributado (fora dos anexos)","a":"Geral","i":"–","n":"Demais NCMs","h":"Tributado","c":"full","o":"Sem redução: CBS cheia. Ex.: biscoitos, refrigerante (sem o IS), limpeza em geral"},{"p":"Regra geral – monofásico (perfumaria, higiene, farmacêuticos)","a":"Geral","i":"–","n":"30.03, 30.04, 33.03 a 33.07, 3401.20.10 e outros","h":"Monofásico","c":"full","o":"Lei 10.147/00: tem crédito presumido do estoque (LC 214, art. 381)"},{"p":"Regra geral – água mineral e bebidas frias sem açúcar","a":"Geral","i":"–","n":"22.01, 22.02 (exceto 2202.10.00)","h":"Monofásico s/ crédito","c":"full","o":"Monofásico fora da lista do art. 381: sem crédito presumido. Sem Imposto Seletivo"},{"p":"Refrigerantes e bebidas açucaradas","a":"Geral","i":"IS","n":"2202.10.00","h":"Monofásico s/ crédito","c":"full","o":"Lei 13.097/15 (monofásico, sem crédito presumido)","s":"2,6%","sv":2.6},{"p":"Cervejas de malte","a":"Geral","i":"IS","n":"22.03","h":"Monofásico s/ crédito","c":"full","o":"Lei 13.097/15 (monofásico, sem crédito presumido)","s":"4,2%","sv":4.2},{"p":"Vinhos e fermentados (até 14%)","a":"Geral","i":"IS","n":"22.04 e 22.06","h":"Tributado","c":"full","o":"Conferir CST no ERP","s":"8%","sv":8},{"p":"Vermutes","a":"Geral","i":"IS","n":"22.05","h":"Tributado","c":"full","o":"Conferir CST no ERP","s":"12%","sv":12},{"p":"Vinhos do Porto, Madeira e Xerez","a":"Geral","i":"IS","n":"2204.21.00, 2204.22.11/19, 2204.29.10","h":"Tributado","c":"full","o":"Conferir CST no ERP","s":"16%","sv":16},{"p":"Fermentados acima de 14%","a":"Geral","i":"IS","n":"2206.00.90","h":"Tributado","c":"full","o":"Conferir CST no ERP","s":"16%","sv":16},{"p":"Bebidas alcoólicas refrescantes (até 8%)","a":"Geral","i":"IS","n":"2208.90.00","h":"Tributado","c":"full","o":"Ices e drinks prontos. Conferir CST no ERP","s":"16%","sv":16},{"p":"Cachaça e aguardentes de cana","a":"Geral","i":"IS","n":"2208.40.00 (exceto de melaço)","h":"Tributado","c":"full","o":"Conferir CST no ERP","s":"20%","sv":20},{"p":"Demais destilados (vodka, uísque, gin, rum)","a":"Geral","i":"IS","n":"22.08","h":"Tributado","c":"full","o":"Inclui rum e aguardente de melaço. Conferir CST no ERP","s":"24%","sv":24},{"p":"Cigarros","a":"Geral","i":"IS","n":"2402.20.00","h":"Monofásico","c":"full","o":"PIS/COFINS por substituição (Lei 9.532/97, art. 53): tem crédito presumido do estoque","s":"66,7% + R$ 3,50/maço de 20","sv":66.7},{"p":"Charutos, fumo e demais fumígenos","a":"Geral","i":"IS","n":"24.01 a 24.04","h":"Tributado","c":"full","o":"Conferir CST no ERP","s":"37,5%","sv":37.5}];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=v=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const PC=0.0925,RED=0.6,FAIXA=0.005;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* tema */
+function tema(m){if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);for(const b of document.querySelectorAll('.tema button'))b.setAttribute('aria-pressed',b.dataset.t===m);store.set('tema',m)}
+document.querySelector('.tema').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tema(b.dataset.t)});
+tema(store.get('tema','light'));
+
+/* abas */
+const tabs={'t-consulta':'consulta','t-calc':'calc','t-rel':'rel','t-ajuda':'ajuda'};
+function show(t){for(const b in tabs){$(b).setAttribute('aria-selected',b===t);$(tabs[b]).classList.toggle('on',b===t)}store.set('tab',t)}
+for(const b in tabs)$(b).addEventListener('click',()=>show(b));
+
+/* consulta */
+const pisCls={'Tributado':'trib','Alíquota zero':'zero','Monofásico':'mono','Monofásico s/ crédito':'mono'};
+const pisTxt={'Tributado':'TEM PIS/COFINS 9,25%','Alíquota zero':'SEM PIS/COFINS (ALÍQ. ZERO)','Monofásico':'MONOFÁSICO (PAGO NA INDÚSTRIA)','Monofásico s/ crédito':'MONOFÁSICO, SEM CRÉDITO PRESUMIDO'};
+const cbsNome={zero:'zero',red:'reduzida 60%',full:'cheia'};
+const cen=x=>x.h+' → CBS '+cbsNome[x.c];
+const filtros=[['todos','Todos'],['I','Anexo I · Zero'],['VII','Anexo VII · 60%'],['VIII','Anexo VIII · 60%'],['Geral','Regra geral · cheia'],['IS','⚠️ Com Imposto Seletivo'],['Tributado','Tem PIS/COFINS hoje'],['Alíquota zero','Sem PIS/COFINS hoje'],['Monofásico','Monofásico']];
+let filtro='todos';
+$('chips').innerHTML=filtros.map(([k,t])=>`<button data-k="${esc(k)}" class="${k==='todos'?'on':''}">${esc(t)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filtro=b.dataset.k;for(const c of $('chips').children)c.classList.toggle('on',c===b);lista()});
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function lista(){
+const q=norm($('q').value.trim()),qd=q.replace(/\D/g,'');
+const r=ITENS.map((x,i)=>({...x,idx:i})).filter(x=>(filtro==='todos'||x.a===filtro||(filtro==='IS'&&x.s)||x.h===filtro||(filtro==='Monofásico'&&x.h.startsWith('Monofásico')))&&(!q||norm(x.p).includes(q)||(qd&&x.n.replace(/\D/g,'').includes(qd))));
+$('count').textContent=r.length+' de '+ITENS.length+' produtos';
+$('lista').innerHTML=r.length?r.map(x=>`<div class="ncm ${x.c}">
+<div class="top"><span class="ax">${x.s?'IMPOSTO SELETIVO':x.a==='Geral'?'FORA DOS ANEXOS':'ANEXO '+esc(x.a)+' · ITEM '+esc(x.i)}</span><div class="cod">NCM ${esc(x.n)}</div>
+<div class="nome">${esc(x.p)}</div><div class="ncms">${esc(x.o)}</div>
+${x.s?`<div class="row"><em>Imposto Seletivo (02/02/27)</em><span class="isb">IS ${esc(x.s)}</span></div>`:''}<div class="row"><em>Após 2027</em><span class="cbs-${x.c}">${{zero:'CBS ZERO',red:'CBS 4,16% (−60%)',full:'CBS 10,4% (CHEIA)'}[x.c]}</span></div></div>
+<div class="hoje ${pisCls[x.h]}"><span>HOJE: ${esc(pisTxt[x.h])}</span></div>
+<button class="go" data-i="${x.idx}">👉 CLIQUE P/ CALCULAR</button></div>`).join(''):'<p class="empty">Nenhum resultado encontrado.</p>';
+}
+$('q').addEventListener('input',lista);
+$('lista').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;escolher(+b.dataset.i);show('t-calc');window.scrollTo({top:0})});
+
+/* calculadora */
+const rot=x=>(x.s?'Imposto Seletivo':x.a==='Geral'?'Regra geral':'Anexo '+x.a+' · item '+x.i)+' · NCM '+x.n;
+let sel=0,achados=[];
+function sugerir(){
+const q=norm($('busca').value.trim()),qd=q.replace(/\D/g,'');
+achados=ITENS.map((x,i)=>i).filter(i=>{const x=ITENS[i];return !q||norm(x.p+' '+x.o).includes(q)||(qd.length>=2&&x.n.replace(/\D/g,'').includes(qd))}).slice(0,12);
+sel=0;
+$('sug').innerHTML=achados.length?achados.map((i,k)=>`<button type="button" role="option" data-i="${i}" class="${k===0?'on':''}"><b>${esc(ITENS[i].p)}</b><small>${esc(rot(ITENS[i]))}</small></button>`).join(''):'<p class="vazio">Nenhum produto encontrado.</p>';
+$('sug').classList.add('on');$('busca').setAttribute('aria-expanded','true');
+}
+function fechar(){$('sug').classList.remove('on');$('busca').setAttribute('aria-expanded','false')}
+function escolher(i){$('prod').value=i;$('busca').value=ITENS[i].p;fechar();pickProd()}
+$('busca').addEventListener('input',sugerir);
+$('busca').addEventListener('focus',()=>{$('busca').select();sugerir()});
+$('busca').addEventListener('click',()=>{if($('prod').value!==''&&$('busca').value===atual().p){$('busca').select();sugerir()}});
+$('busca').addEventListener('keydown',e=>{
+const bs=[...$('sug').querySelectorAll('button')];
+if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!bs.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('on',k===sel));bs[sel].scrollIntoView({block:'nearest'})}
+else if(e.key==='Enter'){e.preventDefault();if(bs[sel])escolher(+bs[sel].dataset.i)}
+else if(e.key==='Escape'){fechar();$('busca').value=atual().p}});
+$('sug').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();escolher(+b.dataset.i)}});
+$('busca').addEventListener('blur',()=>setTimeout(()=>{fechar();if($('prod').value!=='')$('busca').value=atual().p},150));
+const ids=['prod','qtd','nfD','ipiD','isJ','nfJ','stD','stJ','icD','icJ','icmsN','rep','cf','meses','ref','mono','desc','icmsV','pisV','marg','desp'];
+const n=id=>parseFloat($(id).value)||0;
+const opt=id=>{const v=$(id).value;return v===''?null:parseFloat(v)};
+const f6=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:6,maximumFractionDigits:6});
+const f2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function pickProd(){const x=ITENS[+$('prod').value];$('pisV').value=x.h==='Tributado'?9.25:0;for(const id of ['nfJ','stJ','icJ','isJ'])$(id).value='';calc()}
+function atual(){return ITENS[+$('prod').value]}
+function conta(x,inp){
+const {nfD,ipiD=0,stD,icD,icmsN,rep,cf,meses,ref,mono,desc,icmsV,pisV,marg,desp,qtd}=inp;
+const d=desc||1e-9,vp=(1-(1+d)**-12)/(d*12)/(1+d);
+const fat={zero:0,red:1-RED,full:1}[x.c],cbsA=(ref-0.001)*fat,ibsA=0.001*fat;
+const crPis=x.h==='Tributado'?(nfD-nfD*icmsN)*PC:0;
+const erpD=nfD+ipiD+stD-icD-crPis;
+const pres=x.h==='Monofásico'?nfD*PC*vp:0;
+const fin=nfD*cf*meses;
+const totD=erpD-pres+fin;
+const ratio=1+(x.h==='Tributado'?-rep*(1-icmsN)*PC:x.h.startsWith('Monofásico')?-rep*mono:0);
+const est=inp.nfJ==null;
+const nfJ=est?nfD*ratio:inp.nfJ,k=nfD?nfJ/nfD:1;
+const stJ=inp.stJ==null?stD*k:inp.stJ,icJ=inp.icJ==null?icD*k:inp.icJ;
+const isJ=inp.isJ!=null?inp.isJ:(x.sv?nfJ*x.sv/100:0);
+const base=nfJ+isJ-nfJ*icmsN,cbsJ=base*cbsA,ibsJ=base*ibsA;
+const erpJ=nfJ+isJ+stJ+cbsJ+ibsJ-icJ-(cbsJ+ibsJ),totJ=erpJ;
+const dif=totJ-totD,tot=dif*qtd;
+const rec=Math.abs(dif)<=totD*FAIXA?'Indiferente':dif>0?'Comprar agora':'Comprar em 2027';
+/* equilibrio: nota jan que faz totJ = totD (st e icms acompanham a nota se estimados) */
+const per=1+(inp.stJ==null?stD/nfD:0)-(inp.icJ==null?icD/nfD:0);
+const eq=(totD-(inp.stJ==null?0:stJ)+(inp.icJ==null?0:icJ)-isJ)/per;
+const p26=erpD/(1-icmsV-pisV-marg-desp),p27=erpJ/(1-icmsV-marg-desp);
+const iv27=(p27-p27*icmsV)*(cbsA+ibsA);
+return{isJ,cbsA,ibsA,crPis,erpD,pres,fin,totD,est,nfJ,stJ,icJ,cbsJ,ibsJ,erpJ,totJ,dif,tot,rec,eq,p26,p27,iv27,pf26:p26,pf27:p27+iv27};
+}
+function lerInp(){return{nfD:n('nfD'),ipiD:n('ipiD'),isJ:opt('isJ'),stD:n('stD'),icD:n('icD'),nfJ:opt('nfJ'),stJ:opt('stJ'),icJ:opt('icJ'),icmsN:n('icmsN')/100,rep:n('rep')/100,cf:n('cf')/100,meses:n('meses'),ref:n('ref')/100,mono:n('mono')/100,desc:n('desc')/100,icmsV:n('icmsV')/100,pisV:n('pisV')/100,marg:n('marg')/100,desp:n('desp')/100,qtd:n('qtd')}}
+const set=(id,t)=>{$(id).textContent=t};
+function calc(){
+const x=atual(),inp=lerInp(),r=conta(x,inp);
+set('b26','2026: '+({'Tributado':'PIS/COFINS 9,25%','Alíquota zero':'PIS/COFINS zero','Monofásico':'PIS/COFINS monofásico','Monofásico s/ crédito':'PIS/COFINS monofásico (sem crédito presumido)'}[x.h]));
+$('b27').className='b27'+(x.c==='zero'?' z':'');set('b27','2027: '+{zero:'CBS zero (Anexo I)',red:'CBS 4,16% (Anexo '+x.a+', −60%)',full:'CBS 10,4% + IBS 0,1% (regra geral)'}[x.c]+(x.s?' + IS '+x.s+' a partir de 02/02/27':''));
+$('nfJ').placeholder='auto: '+f6(r.nfJ);$('isJ').placeholder='auto: '+f6(r.isJ);$('stJ').placeholder='auto: '+f6(r.stJ);$('icJ').placeholder='auto: '+f6(r.icJ);
+set('cbsJ',f6(r.cbsJ));set('ibsJ',f6(r.ibsJ));set('crIvaJ',f6(r.cbsJ+r.ibsJ));
+set('pisD',f6(r.crPis));set('erpD',f6(r.erpD));set('erpJ',f6(r.erpJ));
+set('presD',f6(r.pres));set('finD',f6(r.fin));set('totD',f6(r.totD));set('totJ',f6(r.totJ));
+set('r-d',brl(r.totD));set('r-j',brl(r.totJ));set('r-orig',r.est?'estimado pelo repasse':'proposta do fornecedor');
+const s=$('r-rec');s.textContent=r.rec.toUpperCase();s.className=r.rec==='Comprar agora'?'agora':r.rec==='Comprar em 2027'?'depois':'';
+$('r-tot').innerHTML='<span>R$</span>'+esc(f2(Math.abs(r.tot)));
+set('r-txt',r.rec==='Indiferente'?'Diferença menor que 0,5% do custo. Decida pelo giro e pelo caixa.':(r.dif>0?'mais barato comprando em dez/26':'mais barato comprando em jan/27')+' · '+f2(inp.qtd)+' un');
+set('g26',brl(r.pf26));set('g27',brl(r.pf27));set('gv',pct(r.pf27/r.pf26-1));set('r-eq','R$ '+f6(r.eq));
+set('pc26',f6(r.erpD));set('pc27',f6(r.erpJ));set('pi26',pct(inp.icmsV+inp.pisV));set('pi27',pct(inp.icmsV));
+set('ps26',f6(r.p26));set('ps27',f6(r.p27));set('iv26','0,00 (teste)');set('iv27',f6(r.iv27));set('pf26',f6(r.pf26));set('pf27',f6(r.pf27));
+store.set('form2',ids.map(id=>[id,$(id).value]));
+}
+$('calc').addEventListener('input',e=>{if(e.target.id!=='prod'&&e.target.id!=='busca')calc()});
+
+/* relatorio */
+let rel=store.get('rel2',[]);
+function linha(x,inp){const r=conta(x,inp);return{p:x.p,a:x.a,cen:cen(x),qtd:inp.qtd,cd:r.totD,cj:r.totJ,tot:r.tot,pf26:r.pf26,pf27:r.pf27,rec:r.rec}}
+function render(){
+const pc={'Comprar agora':'p-agora','Comprar em 2027':'p-depois','Indiferente':'p-ind'};
+$('tb').innerHTML=rel.length?rel.map((x,i)=>`<tr><td>${esc(x.p)}</td><td>${esc(x.a)}</td><td>${esc(x.cen)}</td><td class="n">${f2(x.qtd)}</td><td class="n">${brl(x.cd)}</td><td class="n">${brl(x.cj)}</td><td class="n">${brl(x.tot)}</td><td class="n">${brl(x.pf26)} → ${brl(x.pf27)}</td><td><span class="pill ${pc[x.rec]}">${esc(x.rec)}</span></td><td><button class="x" data-i="${i}" aria-label="Remover">✕</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">Nenhum item salvo ainda.</td></tr>';
+const t=rel.reduce((s,x)=>s+x.tot,0);
+$('tf').innerHTML=rel.length?`<tr><td colspan="6">TOTAL GERAL (${rel.length} itens) · diferença do lote</td><td class="n">${brl(t)}</td><td colspan="3">${t>0?'dez/26 mais barato':'jan/27 mais barato'}</td></tr>`:'';
+store.set('rel2',rel);
+}
+const flash=t=>{$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2500)};
+$('save').addEventListener('click',()=>{rel.push(linha(atual(),lerInp()));render();show('t-rel');flash('Item salvo.')});
+$('all').addEventListener('click',()=>{const b=lerInp();rel=ITENS.map(x=>linha(x,{...b,ipiD:0,isJ:null,nfD:10,stD:0,icD:10*b.icmsN,nfJ:null,stJ:null,icJ:null,qtd:1000,pisV:x.h==='Tributado'?PC:0}));render();flash(ITENS.length+' produtos simulados: nota de R$ 10,00 por unidade, 1.000 unidades, jan/27 estimado pelo repasse.')});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;rel.splice(+b.dataset.i,1);render()});
+let armado=false;
+$('clear').addEventListener('click',()=>{if(!armado){armado=true;$('clear').textContent='CLIQUE DE NOVO P/ CONFIRMAR';setTimeout(()=>{armado=false;$('clear').textContent='🗑️ LIMPAR'},3000);return}rel=[];render();armado=false;$('clear').textContent='🗑️ LIMPAR';flash('Relatório limpo.')});
+$('copy').addEventListener('click',async()=>{
+const g=v=>v.toFixed(2).replace('.',',');
+const txt=['Produto\tAnexo\tCenário\tQtd\tCusto líq. dez/26\tCusto líq. jan/27\tDiferença lote\tPreço final 2026\tPreço final 2027\tRecomendação',...rel.map(x=>[x.p,x.a,x.cen,x.qtd,g(x.cd),g(x.cj),g(x.tot),g(x.pf26),g(x.pf27),x.rec].join('\t'))].join('\n');
+try{await navigator.clipboard.writeText(txt);flash('Copiado. Cole no Excel com Ctrl+V.')}catch(e){flash('Não deu para copiar neste navegador.')}
+});
+
+/* inicio */
+const sv=store.get('form2',null);
+if(sv){for(const[id,v]of sv)if($(id))$(id).value=v;if(!ITENS[+$('prod').value])$('prod').value=0;$('busca').value=atual().p;calc()}
+else{$('prod').value=String(ITENS.findIndex(x=>x.p.startsWith('Fraldas')));$('busca').value=atual().p;const x=atual();$('pisV').value=x.h==='Tributado'?9.25:0;calc()}
+lista();render();show(store.get('tab','t-consulta'));
+}
+</script>
+</body>
+</html>
