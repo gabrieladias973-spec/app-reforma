@@ -76,6 +76,8 @@ select.inp{font-family:Inter,sans-serif;font-weight:700;text-align:left}
 .ficha td:not(:first-child){text-align:right;font-family:'JetBrains Mono',monospace;width:31%}
 .ficha td .inp{min-height:36px;padding:6px 8px;font-size:14px}
 .ficha .sub td{font-weight:800;background:light-dark(#f6f8fb,#101827)}
+.aliq{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:11px;color:var(--mute)}.aliq input{width:58px;padding:3px 6px;border:1.5px solid var(--deep);border-radius:6px;background:var(--card);color:var(--ink);font:13px 'JetBrains Mono',monospace;text-align:right}
+.ficha .s2 td{color:var(--mute);font-size:12px;background:light-dark(#fbfcfe,#121a2b)}
 .ficha .tot td{font-weight:900;font-size:14px;background:light-dark(#fff8d6,#2b2610);color:light-dark(#1b2436,#fde68a)}
 .ficha .g td:first-child{color:var(--green)}.ficha .r td:first-child{color:var(--red)}
 .ficha small{color:var(--mute);font-family:Inter,sans-serif;font-size:10.5px}

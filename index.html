@@ -51,7 +51,9 @@
 <tr><td>(+) ICMS ST</td><td><input class="inp" id="stD" type="number" step="0.000001" value="0.076374"></td><td><input class="inp auto" id="stJ" type="number" step="0.000001" placeholder="auto"></td></tr>
 <tr class="g"><td>(−) Crédito CBS/IBS</td><td id="crIvaD">—</td><td id="crIvaJ"></td></tr>
 <tr class="g"><td>(−) Crédito ICMS</td><td><input class="inp" id="icD" type="number" step="0.000001" value="0.795996"></td><td><input class="inp auto" id="icJ" type="number" step="0.000001" placeholder="auto"></td></tr>
-<tr class="g"><td>(−) Crédito PIS/COFINS</td><td id="pisD"></td><td>0,000000 <small>extinto</small></td></tr>
+<tr class="s2"><td>ICMS que sai da base <small id="icmsRegra"></small><span class="aliq">alíquota da nota <input id="icmsN" type="number" value="7" step="0.5" aria-label="Alíquota de ICMS da nota"> %</span></td><td><input class="inp auto" id="icmsRD" type="number" step="0.000001" placeholder="auto"></td><td id="icmsRJ"></td></tr>
+<tr class="s2"><td>Base do crédito PIS/COFINS <small>(nota − ICMS destacado)</small></td><td id="baseD"></td><td>—</td></tr>
+<tr class="g"><td>(−) Crédito PIS/COFINS <small id="pisRegra">(base × 9,25%)</small></td><td><input class="inp auto" id="pisIn" type="number" step="0.000001" placeholder="auto"></td><td>0,000000 <small>extinto</small></td></tr>
 <tr class="sub"><td>= Custo Líquido (igual ao ERP)</td><td id="erpD"></td><td id="erpJ"></td></tr>
 <tr class="g"><td>(−) Crédito presumido do estoque <small>monofásico, 12x</small></td><td id="presD"></td><td>—</td></tr>
 <tr class="r"><td>(+) Capital parado <small>comprar antes</small></td><td id="finD"></td><td>—</td></tr>
@@ -59,7 +61,6 @@
 </tbody></table></div>
 <details class="adv"><summary>⚙️ Premissas do custo</summary>
 <div class="idx">
-<div><label for="icmsN">ICMS da nota %</label><input class="inp" id="icmsN" type="number" value="7" step="0.5"></div>
 <div><label for="rep">Repasse fornecedor %</label><input class="inp" id="rep" type="number" value="100" step="5" min="0" max="100"></div>
 <div><label for="cf">Capital parado % a.m.</label><input class="inp" id="cf" type="number" value="1" step="0.1"></div>
 <div><label for="meses">Meses de antecipação</label><input class="inp" id="meses" type="number" value="1" step="1" min="0"></div>
@@ -67,7 +68,7 @@
 <div><label for="mono">Carga monofásica %</label><input class="inp" id="mono" type="number" value="10" step="0.5"></div>
 <div><label for="desc">Desconto créd. presumido % a.m.</label><input class="inp" id="desc" type="number" value="1" step="0.1"></div>
 </div></details>
-<p class="note">Jan/2027 em branco = estimado: o fornecedor tira o PIS/COFINS do preço (repasse) e ICMS ST e crédito de ICMS acompanham o novo valor da nota. Com a proposta do fornecedor, digite os valores reais. CBS e IBS incidem sobre a nota sem o ICMS (LC 214, art. 12, § 2º, V) e voltam inteiros como crédito, desde que o fornecedor pague (art. 47).</p>
+<p class="note">Jan/2027 em branco = estimado: o fornecedor tira o PIS/COFINS do preço (repasse) e ICMS ST e crédito de ICMS acompanham o novo valor da nota. Com a proposta do fornecedor, digite os valores reais. O crédito de PIS/COFINS de dezembro é calculado sobre a nota menos o ICMS destacado, como no ERP (Lei 14.592/2023). Sem ST, o ICMS destacado é o próprio Crédito ICMS. Com ST, o Crédito ICMS também traz o ICMS-ST, então a calculadora usa nota × alíquota da nota. CBS e IBS incidem sobre a nota sem o ICMS (LC 214, art. 12, § 2º, V) e voltam inteiros como crédito, desde que o fornecedor pague (art. 47).</p>
 </div>
 
 <div class="res">

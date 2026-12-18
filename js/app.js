@@ -62,28 +62,31 @@ else if(e.key==='Enter'){e.preventDefault();if(bs[sel])escolher(+bs[sel].dataset
 else if(e.key==='Escape'){fechar();$('busca').value=atual().p}});
 $('sug').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();escolher(+b.dataset.i)}});
 $('busca').addEventListener('blur',()=>setTimeout(()=>{fechar();if($('prod').value!=='')$('busca').value=atual().p},150));
-const ids=['prod','qtd','nfD','ipiD','isJ','nfJ','stD','stJ','icD','icJ','icmsN','rep','cf','meses','ref','mono','desc','icmsV','pisV','marg','desp'];
+const ids=['prod','qtd','icmsRD','pisIn','nfD','ipiD','isJ','nfJ','stD','stJ','icD','icJ','icmsN','rep','cf','meses','ref','mono','desc','icmsV','pisV','marg','desp'];
 const n=id=>parseFloat($(id).value)||0;
 const opt=id=>{const v=$(id).value;return v===''?null:parseFloat(v)};
 const f6=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:6,maximumFractionDigits:6});
 const f2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-function pickProd(){const x=ITENS[+$('prod').value];$('pisV').value=x.h==='Tributado'?9.25:0;for(const id of ['nfJ','stJ','icJ','isJ'])$(id).value='';calc()}
+function pickProd(){const x=ITENS[+$('prod').value];$('pisV').value=x.h==='Tributado'?9.25:0;for(const id of ['nfJ','stJ','icJ','isJ','icmsRD','pisIn'])$(id).value='';calc()}
 function atual(){return ITENS[+$('prod').value]}
 function conta(x,inp){
 const {nfD,ipiD=0,stD,icD,icmsN,rep,cf,meses,ref,mono,desc,icmsV,pisV,marg,desp,qtd}=inp;
 const d=desc||1e-9,vp=(1-(1+d)**-12)/(d*12)/(1+d);
 const fat={zero:0,red:1-RED,full:1}[x.c],cbsA=(ref-0.001)*fat,ibsA=0.001*fat;
-const crPis=x.h==='Tributado'?(nfD-nfD*icmsN)*PC:0;
+const icmsRD=inp.icmsRD!=null?inp.icmsRD:(stD>0?nfD*icmsN:icD),ir=nfD?icmsRD/nfD:icmsN;
+const baseD=nfD-icmsRD;
+const crCalc=x.h==='Tributado'?baseD*PC:0,crPis=inp.pisIn!=null?inp.pisIn:crCalc;
 const erpD=nfD+ipiD+stD-icD-crPis;
 const pres=x.h==='Monofásico'?nfD*PC*vp:0;
 const fin=nfD*cf*meses;
 const totD=erpD-pres+fin;
-const ratio=1+(x.h==='Tributado'?-rep*(1-icmsN)*PC:x.h.startsWith('Monofásico')?-rep*mono:0);
+const ratio=1+(x.h==='Tributado'?-rep*(1-ir)*PC:x.h.startsWith('Monofásico')?-rep*mono:0);
 const est=inp.nfJ==null;
 const nfJ=est?nfD*ratio:inp.nfJ,k=nfD?nfJ/nfD:1;
 const stJ=inp.stJ==null?stD*k:inp.stJ,icJ=inp.icJ==null?icD*k:inp.icJ;
 const isJ=inp.isJ!=null?inp.isJ:(x.sv?nfJ*x.sv/100:0);
-const base=nfJ+isJ-nfJ*icmsN,cbsJ=base*cbsA,ibsJ=base*ibsA;
+const icmsRJ=nfJ*ir;
+const base=nfJ+isJ-icmsRJ,cbsJ=base*cbsA,ibsJ=base*ibsA;
 const erpJ=nfJ+isJ+stJ+cbsJ+ibsJ-icJ-(cbsJ+ibsJ),totJ=erpJ;
 const dif=totJ-totD,tot=dif*qtd;
 const rec=Math.abs(dif)<=totD*FAIXA?'Indiferente':dif>0?'Comprar agora':'Comprar em 2027';
@@ -92,9 +95,9 @@ const per=1+(inp.stJ==null?stD/nfD:0)-(inp.icJ==null?icD/nfD:0);
 const eq=(totD-(inp.stJ==null?0:stJ)+(inp.icJ==null?0:icJ)-isJ)/per;
 const p26=erpD/(1-icmsV-pisV-marg-desp),p27=erpJ/(1-icmsV-marg-desp);
 const iv27=(p27-p27*icmsV)*(cbsA+ibsA);
-return{isJ,cbsA,ibsA,crPis,erpD,pres,fin,totD,est,nfJ,stJ,icJ,cbsJ,ibsJ,erpJ,totJ,dif,tot,rec,eq,p26,p27,iv27,pf26:p26,pf27:p27+iv27};
+return{crCalc,icmsRD,icmsRJ,baseD,isJ,cbsA,ibsA,crPis,erpD,pres,fin,totD,est,nfJ,stJ,icJ,cbsJ,ibsJ,erpJ,totJ,dif,tot,rec,eq,p26,p27,iv27,pf26:p26,pf27:p27+iv27};
 }
-function lerInp(){return{nfD:n('nfD'),ipiD:n('ipiD'),isJ:opt('isJ'),stD:n('stD'),icD:n('icD'),nfJ:opt('nfJ'),stJ:opt('stJ'),icJ:opt('icJ'),icmsN:n('icmsN')/100,rep:n('rep')/100,cf:n('cf')/100,meses:n('meses'),ref:n('ref')/100,mono:n('mono')/100,desc:n('desc')/100,icmsV:n('icmsV')/100,pisV:n('pisV')/100,marg:n('marg')/100,desp:n('desp')/100,qtd:n('qtd')}}
+function lerInp(){return{pisIn:opt('pisIn'),icmsRD:opt('icmsRD'),nfD:n('nfD'),ipiD:n('ipiD'),isJ:opt('isJ'),stD:n('stD'),icD:n('icD'),nfJ:opt('nfJ'),stJ:opt('stJ'),icJ:opt('icJ'),icmsN:n('icmsN')/100,rep:n('rep')/100,cf:n('cf')/100,meses:n('meses'),ref:n('ref')/100,mono:n('mono')/100,desc:n('desc')/100,icmsV:n('icmsV')/100,pisV:n('pisV')/100,marg:n('marg')/100,desp:n('desp')/100,qtd:n('qtd')}}
 const set=(id,t)=>{$(id).textContent=t};
 function calc(){
 const x=atual(),inp=lerInp(),r=conta(x,inp);
@@ -102,7 +105,7 @@ set('b26','2026: '+({'Tributado':'PIS/COFINS 9,25%','Alíquota zero':'PIS/COFINS
 $('b27').className='b27'+(x.c==='zero'?' z':'');set('b27','2027: '+{zero:'CBS zero (Anexo I)',red:'CBS 4,16% (Anexo '+x.a+', −60%)',full:'CBS 10,4% + IBS 0,1% (regra geral)'}[x.c]+(x.s?' + IS '+x.s+' a partir de 02/02/27':''));
 $('nfJ').placeholder='auto: '+f6(r.nfJ);$('isJ').placeholder='auto: '+f6(r.isJ);$('stJ').placeholder='auto: '+f6(r.stJ);$('icJ').placeholder='auto: '+f6(r.icJ);
 set('cbsJ',f6(r.cbsJ));set('ibsJ',f6(r.ibsJ));set('crIvaJ',f6(r.cbsJ+r.ibsJ));
-set('pisD',f6(r.crPis));set('erpD',f6(r.erpD));set('erpJ',f6(r.erpJ));
+$('pisIn').placeholder='auto: '+f6(r.crCalc);set('pisRegra',inp.pisIn!=null?'(valor do ERP)':'(base × 9,25%; digite o do ERP para bater 100%)');set('baseD',x.h==='Tributado'?f6(r.baseD):'— (sem crédito)');set('icmsRJ',f6(r.icmsRJ));const comST=inp.stD>0;$('icmsRD').placeholder='auto: '+f6(r.icmsRD);set('icmsRegra',inp.icmsRD!=null?'(valor digitado)':comST?'(item com ST: nota × alíquota)':'(sem ST: = Crédito ICMS)');set('erpD',f6(r.erpD));set('erpJ',f6(r.erpJ));
 set('presD',f6(r.pres));set('finD',f6(r.fin));set('totD',f6(r.totD));set('totJ',f6(r.totJ));
 set('r-d',brl(r.totD));set('r-j',brl(r.totJ));set('r-orig',r.est?'estimado pelo repasse':'proposta do fornecedor');
 const s=$('r-rec');s.textContent=r.rec.toUpperCase();s.className=r.rec==='Comprar agora'?'agora':r.rec==='Comprar em 2027'?'depois':'';
@@ -127,7 +130,7 @@ store.set('rel2',rel);
 }
 const flash=t=>{$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2500)};
 $('save').addEventListener('click',()=>{rel.push(linha(atual(),lerInp()));render();show('t-rel');flash('Item salvo.')});
-$('all').addEventListener('click',()=>{const b=lerInp();rel=ITENS.map(x=>linha(x,{...b,ipiD:0,isJ:null,nfD:10,stD:0,icD:10*b.icmsN,nfJ:null,stJ:null,icJ:null,qtd:1000,pisV:x.h==='Tributado'?PC:0}));render();flash(ITENS.length+' produtos simulados: nota de R$ 10,00 por unidade, 1.000 unidades, jan/27 estimado pelo repasse.')});
+$('all').addEventListener('click',()=>{const b=lerInp();rel=ITENS.map(x=>linha(x,{...b,pisIn:null,icmsRD:null,ipiD:0,isJ:null,nfD:10,stD:0,icD:10*b.icmsN,nfJ:null,stJ:null,icJ:null,qtd:1000,pisV:x.h==='Tributado'?PC:0}));render();flash(ITENS.length+' produtos simulados: nota de R$ 10,00 por unidade, 1.000 unidades, jan/27 estimado pelo repasse.')});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;rel.splice(+b.dataset.i,1);render()});
 let armado=false;
 $('clear').addEventListener('click',()=>{if(!armado){armado=true;$('clear').textContent='CLIQUE DE NOVO P/ CONFIRMAR';setTimeout(()=>{armado=false;$('clear').textContent='🗑️ LIMPAR'},3000);return}rel=[];render();armado=false;$('clear').textContent='🗑️ LIMPAR';flash('Relatório limpo.')});
