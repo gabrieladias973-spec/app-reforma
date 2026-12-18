@@ -59,7 +59,7 @@ $('busca').addEventListener('keydown',e=>{
 const bs=[...$('sug').querySelectorAll('button')];
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!bs.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('on',k===sel));bs[sel].scrollIntoView({block:'nearest'})}
 else if(e.key==='Enter'){e.preventDefault();if(bs[sel])escolher(+bs[sel].dataset.i)}
-else if(e.key==='Escape'){fechar();$('busca').value=atual().p}});
+else if(e.key==='Escape'){fechar();$('busca').value=atual()?atual().p:''}});
 $('sug').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();escolher(+b.dataset.i)}});
 $('busca').addEventListener('blur',()=>setTimeout(()=>{fechar();if($('prod').value!=='')$('busca').value=atual().p},150));
 const ids=['prod','qtd','icmsRD','pisIn','nfD','ipiD','isJ','nfJ','stD','stJ','icD','icJ','icmsN','rep','cf','meses','ref','mono','desc','icmsV','pisV','marg','desp'];
@@ -68,7 +68,7 @@ const opt=id=>{const v=$(id).value;return v===''?null:parseFloat(v)};
 const f6=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:6,maximumFractionDigits:6});
 const f2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function pickProd(){const x=ITENS[+$('prod').value];$('pisV').value=x.h==='Tributado'?9.25:0;for(const id of ['nfJ','stJ','icJ','isJ','icmsRD','pisIn'])$(id).value='';calc()}
-function atual(){return ITENS[+$('prod').value]}
+function atual(){return $('prod').value===''?null:ITENS[+$('prod').value]}
 function conta(x,inp){
 const {nfD,ipiD=0,stD,icD,icmsN,rep,cf,meses,ref,mono,desc,icmsV,pisV,marg,desp,qtd}=inp;
 const d=desc||1e-9,vp=(1-(1+d)**-12)/(d*12)/(1+d);
@@ -99,10 +99,22 @@ return{crCalc,icmsRD,icmsRJ,baseD,isJ,cbsA,ibsA,crPis,erpD,pres,fin,totD,est,nfJ
 }
 function lerInp(){return{pisIn:opt('pisIn'),icmsRD:opt('icmsRD'),nfD:n('nfD'),ipiD:n('ipiD'),isJ:opt('isJ'),stD:n('stD'),icD:n('icD'),nfJ:opt('nfJ'),stJ:opt('stJ'),icJ:opt('icJ'),icmsN:n('icmsN')/100,rep:n('rep')/100,cf:n('cf')/100,meses:n('meses'),ref:n('ref')/100,mono:n('mono')/100,desc:n('desc')/100,icmsV:n('icmsV')/100,pisV:n('pisV')/100,marg:n('marg')/100,desp:n('desp')/100,qtd:n('qtd')}}
 const set=(id,t)=>{$(id).textContent=t};
-function calc(){
-const x=atual(),inp=lerInp(),r=conta(x,inp);
+const SAIDAS=['cbsJ','ibsJ','crIvaJ','baseD','icmsRJ','erpD','erpJ','presD','finD','totD','totJ','r-d','r-j','pc26','pc27','pi26','pi27','ps26','ps27','iv26','iv27','pf26','pf27','g26','g27','gv','r-eq'];
+function vazio(x){
+for(const id of SAIDAS)set(id,'—');
+for(const id of ['nfJ','isJ','stJ','icJ','pisIn','icmsRD'])$(id).placeholder='auto';
+set('pisRegra','(base × 9,25%)');set('icmsRegra','');set('r-orig','');set('r-rec','');$('r-rec').className='';$('r-tot').innerHTML='';
+set('r-txt',x?'Preencha o Custo Nota Fiscal de dez/26 para ver o resultado.':'Escolha o produto e preencha o Custo Nota Fiscal de dez/26.');
+if(!x){set('b26','Nenhum produto escolhido');$('b27').className='b27';set('b27','')}
+}
+function selos(x){
 set('b26','2026: '+({'Tributado':'PIS/COFINS 9,25%','Alíquota zero':'PIS/COFINS zero','Monofásico':'PIS/COFINS monofásico','Monofásico s/ crédito':'PIS/COFINS monofásico (sem crédito presumido)'}[x.h]));
 $('b27').className='b27'+(x.c==='zero'?' z':'');set('b27','2027: '+{zero:'CBS zero (Anexo I)',red:'CBS 4,16% (Anexo '+x.a+', −60%)',full:'CBS 10,4% + IBS 0,1% (regra geral)'}[x.c]+(x.s?' + IS '+x.s+' a partir de 02/02/27':''));
+}
+function calc(){
+const x=atual();if(x)selos(x);
+if(!x||!(n('nfD')>0)){vazio(x);return}
+const inp=lerInp(),r=conta(x,inp);
 $('nfJ').placeholder='auto: '+f6(r.nfJ);$('isJ').placeholder='auto: '+f6(r.isJ);$('stJ').placeholder='auto: '+f6(r.stJ);$('icJ').placeholder='auto: '+f6(r.icJ);
 set('cbsJ',f6(r.cbsJ));set('ibsJ',f6(r.ibsJ));set('crIvaJ',f6(r.cbsJ+r.ibsJ));
 $('pisIn').placeholder='auto: '+f6(r.crCalc);set('pisRegra',inp.pisIn!=null?'(valor do ERP)':'(base × 9,25%; digite o do ERP para bater 100%)');set('baseD',x.h==='Tributado'?f6(r.baseD):'— (sem crédito)');set('icmsRJ',f6(r.icmsRJ));const comST=inp.stD>0;$('icmsRD').placeholder='auto: '+f6(r.icmsRD);set('icmsRegra',inp.icmsRD!=null?'(valor digitado)':comST?'(item com ST: nota × alíquota)':'(sem ST: = Crédito ICMS)');set('erpD',f6(r.erpD));set('erpJ',f6(r.erpJ));
@@ -128,7 +140,7 @@ $('tf').innerHTML=rel.length?`<tr><td colspan="6">TOTAL GERAL (${rel.length} ite
 store.set('rel2',rel);
 }
 const flash=t=>{$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2500)};
-$('save').addEventListener('click',()=>{rel.push(linha(atual(),lerInp()));render();show('t-rel');flash('Item salvo.')});
+$('save').addEventListener('click',()=>{if(!atual()||!(n('nfD')>0)){set('r-txt','Escolha o produto e preencha o Custo Nota Fiscal antes de salvar.');return}rel.push(linha(atual(),lerInp()));render();show('t-rel');flash('Item salvo.')});
 $('all').addEventListener('click',()=>{const b=lerInp();rel=ITENS.map(x=>linha(x,{...b,pisIn:null,icmsRD:null,ipiD:0,isJ:null,nfD:10,stD:0,icD:10*b.icmsN,nfJ:null,stJ:null,icJ:null,qtd:1000,pisV:x.h==='Tributado'?PC:0}));render();flash(ITENS.length+' produtos simulados: nota de R$ 10,00 por unidade, 1.000 unidades, jan/27 estimado pelo repasse.')});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;rel.splice(+b.dataset.i,1);render()});
 let armado=false;
@@ -140,9 +152,9 @@ try{await navigator.clipboard.writeText(txt);flash('Copiado. Cole no Excel com C
 });
 
 /* inicio */
-/* a calculadora sempre abre limpa, com os valores de exemplo; só o relatório fica guardado */
+/* a calculadora sempre abre em branco; só o relatório fica guardado */
 try{localStorage.removeItem('form2')}catch(e){}
 for(const id of ids)$(id).value=$(id).defaultValue;
-$('prod').value=String(ITENS.findIndex(x=>x.p.startsWith('Fraldas')));$('busca').value=atual().p;$('pisV').value=atual().h==='Tributado'?9.25:0;calc();
+$('prod').value='';$('busca').value='';calc();
 lista();render();show(store.get('tab','t-consulta'));
 }

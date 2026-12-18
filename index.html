@@ -32,10 +32,10 @@
 <div class="fh"><i>1</i><h2>PRODUTO E QUANTIDADE</h2></div>
 <div class="top3">
 <div class="ac"><label for="busca">Produto: pesquise por nome, NCM ou descrição</label><input class="inp" id="busca" type="text" autocomplete="off" placeholder="Ex.: arroz, 0401, sabonete, cerveja..." role="combobox" aria-expanded="false" aria-controls="sug"><input type="hidden" id="prod"><div class="sug" id="sug" role="listbox"></div></div>
-<div><label for="qtd">Quantidade a comprar (un)</label><input class="inp" id="qtd" type="number" value="1000" min="0" step="1"></div>
+<div><label for="qtd">Quantidade a comprar (un)</label><input class="inp" id="qtd" type="number" placeholder="0" min="0" step="1"></div>
 </div>
 <div class="cen"><b class="b26" id="b26"></b><b class="b27" id="b27"></b></div>
-<p class="amostra" id="amostra">Valores de exemplo: tela de Simulação de Preços do ERP (ABS SYM 8UND PREMIUM NOTURNO, Varejo DF).</p>
+<p class="amostra" id="amostra">Escolha o produto e copie a coluna Dez/2026 da tela de Simulação de Preços do ERP.</p>
 </div>
 
 <div class="calc2">
@@ -44,13 +44,13 @@
 <div class="scroll"><table class="ficha">
 <thead><tr><th>Linha do ERP</th><th>Dez/2026</th><th>Jan/2027</th></tr></thead>
 <tbody>
-<tr><td>Custo Nota Fiscal <small>(dez: com PIS/COFINS · jan: sem CBS)</small></td><td><input class="inp" id="nfD" type="number" step="0.000001" value="5.898152"></td><td><input class="inp auto" id="nfJ" type="number" step="0.000001" placeholder="auto"></td></tr>
-<tr><td>(+) IPI (dez) / IS (jan) <small>custo, sem crédito</small></td><td><input class="inp" id="ipiD" type="number" step="0.000001" value="0"></td><td><input class="inp auto" id="isJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr><td>Custo Nota Fiscal <small>(dez: com PIS/COFINS · jan: sem CBS)</small></td><td><input class="inp" id="nfD" type="number" step="0.000001" placeholder="0,000000"></td><td><input class="inp auto" id="nfJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr><td>(+) IPI (dez) / IS (jan) <small>custo, sem crédito</small></td><td><input class="inp" id="ipiD" type="number" step="0.000001" placeholder="0,000000"></td><td><input class="inp auto" id="isJ" type="number" step="0.000001" placeholder="auto"></td></tr>
 <tr><td>(+) CBS <small>por fora</small></td><td id="cbsD">—</td><td id="cbsJ"></td></tr>
 <tr><td>(+) IBS UF + Municipal <small>por fora</small></td><td id="ibsD">—</td><td id="ibsJ"></td></tr>
-<tr><td>(+) ICMS ST</td><td><input class="inp" id="stD" type="number" step="0.000001" value="0.076374"></td><td><input class="inp auto" id="stJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr><td>(+) ICMS ST</td><td><input class="inp" id="stD" type="number" step="0.000001" placeholder="0,000000"></td><td><input class="inp auto" id="stJ" type="number" step="0.000001" placeholder="auto"></td></tr>
 <tr class="g"><td>(−) Crédito CBS/IBS</td><td id="crIvaD">—</td><td id="crIvaJ"></td></tr>
-<tr class="g"><td>(−) Crédito ICMS</td><td><input class="inp" id="icD" type="number" step="0.000001" value="0.795996"></td><td><input class="inp auto" id="icJ" type="number" step="0.000001" placeholder="auto"></td></tr>
+<tr class="g"><td>(−) Crédito ICMS</td><td><input class="inp" id="icD" type="number" step="0.000001" placeholder="0,000000"></td><td><input class="inp auto" id="icJ" type="number" step="0.000001" placeholder="auto"></td></tr>
 <tr class="s2"><td>ICMS que sai da base <small id="icmsRegra"></small><span class="aliq">alíquota da nota <input id="icmsN" type="number" value="7" step="0.5" aria-label="Alíquota de ICMS da nota"> %</span></td><td><input class="inp auto" id="icmsRD" type="number" step="0.000001" placeholder="auto"></td><td id="icmsRJ"></td></tr>
 <tr class="s2"><td>Base do crédito PIS/COFINS <small>(nota − ICMS destacado)</small></td><td id="baseD"></td><td>—</td></tr>
 <tr class="g"><td>(−) Crédito PIS/COFINS <small id="pisRegra">(base × 9,25%)</small></td><td><input class="inp auto" id="pisIn" type="number" step="0.000001" placeholder="auto"></td><td>0,000000 <small>extinto</small></td></tr>
@@ -92,8 +92,8 @@
 <div class="idx">
 <div><label for="icmsV">ICMS venda %</label><input class="inp" id="icmsV" type="number" value="7" step="0.5"></div>
 <div><label for="pisV">PIS/COFINS venda %</label><input class="inp" id="pisV" type="number" value="9.25" step="0.01"></div>
-<div><label for="marg">Margem %</label><input class="inp" id="marg" type="number" value="30" step="0.5"></div>
-<div><label for="desp">Despesas operac. %</label><input class="inp" id="desp" type="number" value="0" step="0.5"></div>
+<div><label for="marg">Margem %</label><input class="inp" id="marg" type="number" placeholder="0" step="0.5"></div>
+<div><label for="desp">Despesas operac. %</label><input class="inp" id="desp" type="number" placeholder="0" step="0.5"></div>
 </div>
 <div class="scroll"><table class="ficha">
 <thead><tr><th>Linha do ERP</th><th>2026</th><th>2027</th></tr></thead>
