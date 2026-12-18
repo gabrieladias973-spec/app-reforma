@@ -114,7 +114,6 @@ set('r-txt',r.rec==='Indiferente'?'Diferença menor que 0,5% do custo. Decida pe
 set('g26',brl(r.pf26));set('g27',brl(r.pf27));set('gv',pct(r.pf27/r.pf26-1));set('r-eq','R$ '+f6(r.eq));
 set('pc26',f6(r.erpD));set('pc27',f6(r.erpJ));set('pi26',pct(inp.icmsV+inp.pisV));set('pi27',pct(inp.icmsV));
 set('ps26',f6(r.p26));set('ps27',f6(r.p27));set('iv26','0,00 (teste)');set('iv27',f6(r.iv27));set('pf26',f6(r.pf26));set('pf27',f6(r.pf27));
-store.set('form2',ids.map(id=>[id,$(id).value]));
 }
 $('calc').addEventListener('input',e=>{if(e.target.id!=='prod'&&e.target.id!=='busca')calc()});
 
@@ -141,8 +140,9 @@ try{await navigator.clipboard.writeText(txt);flash('Copiado. Cole no Excel com C
 });
 
 /* inicio */
-const sv=store.get('form2',null);
-if(sv){for(const[id,v]of sv)if($(id))$(id).value=v;if(!ITENS[+$('prod').value])$('prod').value=0;$('busca').value=atual().p;calc()}
-else{$('prod').value=String(ITENS.findIndex(x=>x.p.startsWith('Fraldas')));$('busca').value=atual().p;const x=atual();$('pisV').value=x.h==='Tributado'?9.25:0;calc()}
+/* a calculadora sempre abre limpa, com os valores de exemplo; só o relatório fica guardado */
+try{localStorage.removeItem('form2')}catch(e){}
+for(const id of ids)$(id).value=$(id).defaultValue;
+$('prod').value=String(ITENS.findIndex(x=>x.p.startsWith('Fraldas')));$('busca').value=atual().p;$('pisV').value=atual().h==='Tributado'?9.25:0;calc();
 lista();render();show(store.get('tab','t-consulta'));
 }
